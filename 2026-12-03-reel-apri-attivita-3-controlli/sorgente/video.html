@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Reel · Apri un'attività? 3 cose da controllare · io ti consiglio</title>
+<style>
+@font-face{font-family:'PoppinsLocal';font-weight:500;src:url('file:///usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf') format('truetype');}
+@font-face{font-family:'PoppinsLocal';font-weight:700;src:url('file:///usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf') format('truetype');}
+html,body{margin:0;background:#0E2240}canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../strumenti/base.js"></script>
+<script>
+// Durata 17.5 s. Stile: informativo rapido (3 passi). Per le attività: luce e gas, fibra, POS.
+// Nessuna regola o scadenza: solo controlli pratici prima di firmare l'affitto del locale.
+const P = [0, 2.8, 5.6, 8.4, 11.2, 13.6];
+const S = [
+  {lab:'PRIMA DI FIRMARE L’AFFITTO', main:'Apri un negozio? Controlla 3 cose.'},
+  {lab:'1 · LUCE E GAS', main:'Il contatore c’è ed è attivo?', sub:'Voltura, subentro o allaccio: tempi diversi.'},
+  {lab:'2 · INTERNET', main:'La fibra arriva a quell’indirizzo?', sub:'Verifica la copertura prima, non dopo.'},
+  {lab:'3 · INCASSI', main:'POS e linea pronti dal primo giorno.', sub:'Il primo cliente vorrà pagare con la carta.'},
+  {lab:'MANDALO', main:'a chi sta per aprire un’attività.'},
+  {lab:'TI SEGUO IO', main:'Luce, gas, fibra e POS in un unico contatto.'}
+];
+const phase = (t) => { for (let i = P.length - 1; i >= 0; i--) if (t >= P[i]) return i; return 0; };
+const CREAM = '#F4F1E8', GREY = '#B9C3D3';
+
+function shop(cx, cy, a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy); ctx.scale(0.92, 0.92);
+  // tenda a strisce
+  for (let k = 0; k < 8; k++) { ctx.fillStyle = k % 2 ? CREAM : YEL; ctx.fillRect(-320 + k * 80, -230, 80, 70); }
+  ctx.fillStyle = CREAM; ctx.fillRect(-300, -160, 600, 380);
+  ctx.fillStyle = '#27457A'; rr(-250, -110, 260, 240, 12); ctx.fill();   // vetrina
+  ctx.fillStyle = '#27457A'; rr(60, -110, 190, 330, 12); ctx.fill();     // porta
+  ctx.fillStyle = YEL; ctx.beginPath(); ctx.arc(220, 70, 10, 0, 7); ctx.fill();
+  // cartello
+  ctx.save(); ctx.translate(-120, 10); ctx.rotate(-0.06 + 0.03 * Math.sin(a * 6));
+  ctx.fillStyle = WH; rr(-110, -42, 220, 84, 10); ctx.fill();
+  txt('AFFITTASI', 0, 14, 40, 700, NAVY, 'center'); ctx.restore();
+  ctx.restore();
+}
+function meterIcon(cx, cy, a, chk) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy);
+  ctx.fillStyle = CREAM; rr(-170, -200, 340, 400, 34); ctx.fill();
+  ctx.fillStyle = NAVY; rr(-130, -140, 260, 120, 16); ctx.fill();
+  txt('0 4 2 1 7', 0, -62, 54, 700, YEL, 'center');
+  ctx.fillStyle = GREY; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(-80 + k * 80, 70, 20, 0, 7); ctx.fill(); }
+  ctx.fillStyle = GREY; rr(-90, 130, 180, 20, 10); ctx.fill();
+  ctx.restore();
+  check(cx + 170, cy + 160, chk);
+}
+function check(x, y, p) {
+  if (p <= 0) return;
+  const r = 66 * ebk(p);
+  ctx.save(); ctx.fillStyle = YEL; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 15; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = clamp((p - 0.3) / 0.4);
+  ctx.beginPath(); ctx.moveTo(x - 30, y + 2); ctx.lineTo(x - 8, y + 26); ctx.lineTo(x + 34, y - 22); ctx.stroke(); ctx.restore();
+}
+function fiber(cx, cy, a, lt) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  // cavo che arriva da sinistra fino alla casa-negozio
+  const prog = eo(lt / 1.2);
+  ctx.strokeStyle = YEL; ctx.lineWidth = 14; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(60, cy + 120); ctx.lineTo(lerp(60, cx - 150, prog), cy + 120); ctx.stroke();
+  for (let k = 0; k < 3; k++) {             // impulsi di luce sul cavo
+    const x = 60 + ((lt * 420 + k * 180) % Math.max(1, (cx - 210) * prog));
+    if (prog > 0.2) { ctx.fillStyle = WH; ctx.beginPath(); ctx.arc(x, cy + 120, 9, 0, 7); ctx.fill(); }
+  }
+  ctx.translate(cx + 60, cy);
+  ctx.fillStyle = CREAM; ctx.beginPath(); ctx.moveTo(-210, -40); ctx.lineTo(0, -220); ctx.lineTo(210, -40); ctx.closePath(); ctx.fill();
+  ctx.fillRect(-180, -40, 360, 260);
+  ctx.fillStyle = '#27457A'; rr(-50, 70, 100, 150, 10); ctx.fill();
+  // onde wifi
+  const w = clamp((lt - 1.1) / 0.5);
+  ctx.strokeStyle = YEL; ctx.lineWidth = 14; ctx.lineCap = 'round';
+  for (let k = 0; k < 3; k++) { if (w > k / 3) { ctx.beginPath(); ctx.arc(0, 20, 40 + k * 34, -Math.PI * 0.78, -Math.PI * 0.22); ctx.stroke(); } }
+  ctx.fillStyle = YEL; ctx.beginPath(); ctx.arc(0, 20, 12, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function pos(cx, cy, a, lt) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy);
+  ctx.fillStyle = CREAM; rr(-150, -220, 300, 440, 40); ctx.fill();
+  ctx.fillStyle = NAVY; rr(-110, -180, 220, 130, 14); ctx.fill();
+  const ok = lt > 1.5;
+  txt(ok ? 'OK' : '€ –', 0, -95, 60, 700, ok ? YEL : SUB, 'center');
+  ctx.fillStyle = GREY;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { rr(-100 + c * 72, -10 + r * 62, 56, 44, 10); ctx.fill(); }
+  ctx.restore();
+  // carta che si avvicina
+  const cp = eo((lt - 0.4) / 0.8);
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(lerp(cx + 420, cx + 150, cp), lerp(cy + 120, cy - 40, cp)); ctx.rotate(-0.35);
+  ctx.fillStyle = YEL; rr(-130, -82, 260, 164, 18); ctx.fill();
+  ctx.fillStyle = NAVY; rr(-130, -40, 260, 30, 0); ctx.fill();
+  ctx.fillStyle = WH; rr(-100, 22, 60, 40, 8); ctx.fill();
+  ctx.restore();
+  if (ok) rays(cx, cy - 115, 150, 30 * ebk((lt - 1.5) / 0.4), 5, 220, 320, 10, YEL, 1);
+}
+function checklist(x, y, a, lt) {
+  const items = ['Contatore luce e gas', 'Copertura fibra', 'POS e linea'];
+  items.forEach((s, k) => {
+    const p = eo((lt - k * 0.3) / 0.4) * a;
+    if (p <= 0) return;
+    ctx.save(); ctx.globalAlpha = p; ctx.translate((1 - p) * 60, 0);
+    ctx.fillStyle = 'rgba(255,197,49,0.12)'; rr(x, y + k * 150, 856, 120, 60); ctx.fill();
+    ctx.strokeStyle = YEL; ctx.lineWidth = 4; rr(x, y + k * 150, 856, 120, 60); ctx.stroke();
+    ctx.restore();
+    check(x + 62, y + 60 + k * 150, clamp((lt - k * 0.3 - 0.2) / 0.4) * a);
+    txt(s, x + 150, y + 78 + k * 150, 50, 700, WH, 'left', p);
+  });
+}
+function waBand(p, y) {
+  if (p <= 0) return;
+  ctx.save(); ctx.globalAlpha = p; ctx.translate(0, (1 - p) * 70);
+  ctx.fillStyle = YEL; ctx.fillRect(0, y, W, 276);
+  txt('Scrivimi su WhatsApp:', 84, y + 98, 54, 700, NAVY);
+  txt('375 504 9079', 84, y + 218, 104, 700, NAVY);
+  ctx.restore();
+}
+function textBlock(T, a1, a2, a3, rise) {
+  txt(T.lab, 84, 1050, 44, 700, YEL, 'left', a1);
+  const lines = wrap(T.main, 88, 700, 856);
+  const z = Math.min(...lines.map(l => fit(l, 88, 700, 856)));
+  lines.forEach((l, k) => txt(l, 84, 1152 + k * z * 1.14 + rise, z, 700, WH, 'left', a2));
+  if (T.sub) txt(T.sub, 84, 1152 + lines.length * z * 1.14 - 14, fit(T.sub, 44, 500, 856), 500, SUB, 'left', a3);
+}
+
+window.render = function (t) {
+  const i = phase(t), lt = t - P[i], nx = i < 5 ? P[i + 1] : 999;
+  const out = i < 5 ? 1 - ei((t - (nx - 0.25)) / 0.25) : 1;
+  ctx.globalAlpha = 1; ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H);
+  // le lampadine si accendono una per passo: 1 = luce, 2 = internet, 3 = incassi
+  const lit = [0, 1, 2, 3, 4].map(k => {
+    if (i >= 4) return 1;
+    const need = [-1, 1, 2, 3][i];
+    const idx = [1, 2, 3].indexOf(k) + 1;  // lampadine centrali 1..3
+    if (idx === 0) return 0;
+    return idx < need ? 1 : idx === need ? eo(lt / 0.4) : 0;
+  });
+  wire(lit, t);
+  const bob = 5 * Math.sin(2 * Math.PI * t / 2.4);
+  if (i === 0) shop(540, 780 + bob, 1);
+  if (i === 1) meterIcon(540, 760 + bob, eo(lt / 0.35) * out, (lt - 0.9) / 0.45);
+  if (i === 2) fiber(500, 760 + bob, eo(lt / 0.3) * out, lt);
+  if (i === 3) pos(500, 760 + bob, eo(lt / 0.3) * out, lt);
+  if (i === 4) {
+    checklist(84, 520, out, lt);
+  }
+  if (i === 5) {
+    const pp = eo(lt / 0.5);
+    rays(250, 620, 28 * 4.4 + 18, 30 * ebk((lt - 0.3) / 0.4), 7, 200, 340, 10, YEL, clamp((lt - 0.3) / 0.15));
+    bulb(250, 620, 4.4, YEL, WH);
+    logo(440, 636, 66, WH, pp);
+    txt('Per la tua attività', 440, 710, 40, 500, SUB, 'left', eo((lt - 0.2) / 0.4));
+    txt(S[5].lab, 84, 900, 44, 700, YEL, 'left', eo(lt / 0.3));
+    const lines = wrap(S[5].main, 80, 700, 856);
+    lines.forEach((l, k) => txt(l, 84, 996 + k * 92 + (1 - eo((lt - 0.1) / 0.4)) * 40, 80, 700, WH, 'left', eo((lt - 0.1) / 0.4)));
+    waBand(eo((lt - 0.7) / 0.55), 1164);
+    return;
+  }
+  const T = S[i];
+  const a1 = (i === 0 ? 1 : eo(lt / 0.3)) * out, a2 = (i === 0 ? 1 : eo((lt - 0.1) / 0.4)) * out, a3 = eo((lt - 0.5) / 0.4) * out;
+  textBlock(T, a1, a2, a3, i === 0 ? 0 : (1 - eo((lt - 0.1) / 0.4)) * 40);
+  logo(84, 1440, 40, WH, 1);
+};
+ready();
+</script>
+</body>
+</html>
