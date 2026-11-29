@@ -211,7 +211,7 @@ function mascot(cx, cy, s, o) {
   ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const mx = 50, my = 54;
   ctx.beginPath();
-  if (o.mouth === 'talk') { const op = 1 + 5 * Math.abs(Math.sin(o.t * 13)); ctx.ellipse(mx, my + 1, 4.6, op, 0, 0, 7); ctx.fill(); }
+  if (o.mouth === 'talk') { const op = o.amp !== undefined ? 0.8 + 6 * o.amp : 1 + 5 * Math.abs(Math.sin(o.t * 13)); ctx.ellipse(mx, my + 1, 4.6, op, 0, 0, 7); ctx.fill(); }
   else if (o.mouth === 'flat') { ctx.moveTo(mx - 6.5, my); ctx.lineTo(mx + 6.5, my); ctx.stroke(); }
   else if (o.mouth === 'o') { ctx.ellipse(mx, my + 1, 4.4, 6.2, 0, 0, 7); ctx.fill(); }
   else if (o.mouth === 'smile') { ctx.moveTo(mx - 9.5, my - 2.5); ctx.quadraticCurveTo(mx, my + 9, mx + 9.5, my - 2.5); ctx.stroke(); }
