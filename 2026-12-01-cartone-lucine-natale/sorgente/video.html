@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Cartone v3 · Lucine di Natale · io ti consiglio</title>
+<style>
+@font-face{font-family:'PoppinsLocal';font-weight:500;src:url('file:///usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf') format('truetype');}
+@font-face{font-family:'PoppinsLocal';font-weight:700;src:url('file:///usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf') format('truetype');}
+html,body{margin:0;background:#0E2240}canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../strumenti/base.js"></script>
+<script src="../../strumenti/personaggi2.js"></script>
+<script src="dati.js"></script>
+<script>
+// Soggiorno a Natale: albero con le lucine a destra, divano, finestra con la notte.
+const WALL = 1262;
+const TREE = {x: 912, base: 1300, h: 640};
+const LUMO_HOME = {x: 888, y: 905};
+const LUMO_SPOT = {x: 800, y: 790, s: 3.0};
+const LIGHT_COLS = ['#FFC531', '#FF6B6B', '#FFFFFF', '#8FD3FF'];
+let lumoOut = 1e9;
+
+function treeLayer(cx, top, bottom, wTop, wBot, col, colD) {
+  ctx.fillStyle = col; ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(cx - wTop, top);
+  ctx.lineTo(cx - wBot, bottom);
+  for (let k = 0; k <= 6; k++) { const x = cx - wBot + k * (wBot * 2) / 6; ctx.quadraticCurveTo(x - wBot / 6, bottom + 22, x, bottom); }
+  ctx.lineTo(cx + wTop, top); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.clip(); ctx.fillStyle = colD; ctx.globalAlpha = 0.6; ctx.fillRect(cx + wBot * 0.25, top - 10, wBot, bottom - top + 40); ctx.restore();
+}
+function drawTree(t) {
+  const {x, base, h} = TREE;
+  ctx.fillStyle = '#8A5A3B'; ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.fillRect(x - 22, base - 80, 44, 60); ctx.strokeRect(x - 22, base - 80, 44, 60);
+  ctx.fillStyle = '#E5484D'; rr(x - 70, base - 40, 140, 70, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = YEL; ctx.fillRect(x - 70, base - 22, 140, 12); ctx.strokeRect(x - 70, base - 22, 140, 12);
+  const sway = Math.sin(t * 1.4) * 2;
+  treeLayer(x + sway * 0.3, base - 330, base - 90, 60, 160, '#2FBF71', '#23A35E');
+  treeLayer(x + sway * 0.6, base - 470, base - 290, 40, 128, '#36C97A', '#23A35E');
+  treeLayer(x + sway, base - h + 40, base - 430, 8, 96, '#3ED183', '#27AD63');
+  // ghirlanda con le lucine che lampeggiano in sequenza
+  const rows = [[base - 160, 140], [base - 270, 110], [base - 370, 96], [base - 470, 70], [base - 545, 45]];
+  rows.forEach(([y, wd], r) => {
+    ctx.strokeStyle = '#B7FFD8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - wd, y - 16); ctx.quadraticCurveTo(x, y + 26, x + wd, y - 30); ctx.stroke();
+    for (let k = 0; k < 6; k++) {
+      const q = (k + 0.5) / 6, bx = x - wd + q * 2 * wd, by = (1 - q) * (1 - q) * (y - 16) + 2 * (1 - q) * q * (y + 26) + q * q * (y - 30) + 6;
+      if (Math.hypot(bx - LUMO_HOME.x, by - LUMO_HOME.y) < 20) continue;
+      const on = Math.sin(t * 5 - (r * 6 + k) * 0.9) > -0.2;
+      const c = LIGHT_COLS[(r + k) % 4];
+      if (on) { ctx.fillStyle = c; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(bx, by, 17, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.fillStyle = on ? c : mix(c, '#22324F', 0.55); ctx.strokeStyle = NAVY; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(bx, by, 7, 10, 0, 0, 7); ctx.fill(); ctx.stroke();
+    }
+  });
+  // la lucina che diventa Lumo: trema, poi resta vuota
+  if (t < lumoOut + 0.05) {
+    const sh = t > lumoOut - 0.7 ? Math.sin(t * 70) * 3 * clamp((t - (lumoOut - 0.7)) / 0.3) : 0, gr = t > lumoOut - 0.7 ? 1 + 0.35 * clamp((t - (lumoOut - 0.7)) / 0.6) : 1;
+    ctx.save(); ctx.translate(LUMO_HOME.x + sh, LUMO_HOME.y); ctx.scale(gr, gr);
+    ctx.fillStyle = 'rgba(255,197,49,.45)'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, 7); ctx.fill();
+    bulb(0, 0, 0.4, YEL, WH, NAVY); ctx.restore();
+  }
+  // stella in cima
+  ctx.save(); ctx.translate(x + sway, base - h + 26); ctx.rotate(Math.sin(t * 2) * 0.06);
+  ctx.fillStyle = 'rgba(255,197,49,.3)'; ctx.beginPath(); ctx.arc(0, 0, 54 + 6 * Math.sin(t * 4), 0, 7); ctx.fill();
+  ctx.fillStyle = YEL; ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.beginPath();
+  for (let j = 0; j < 10; j++) { const r2 = j % 2 ? 15 : 36, a = -Math.PI / 2 + j * Math.PI / 5; ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); }
+  ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  // regali
+  [[x - 120, 74, '#8EC5FF', YEL], [x + 108, 62, YEL, '#E5484D'], [x - 40, 52, '#E5484D', WH]].forEach(([gx, s, c, r2]) => {
+    ctx.fillStyle = c; ctx.strokeStyle = NAVY; ctx.lineWidth = 5; rr(gx - s / 2, base + 20 - s, s, s, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = r2; ctx.fillRect(gx - 6, base + 20 - s, 12, s); ctx.strokeRect(gx - 6, base + 20 - s, 12, s);
+    ctx.beginPath(); ctx.ellipse(gx - 13, base + 12 - s, 13, 8, -0.4, 0, 7); ctx.ellipse(gx + 13, base + 12 - s, 13, 8, 0.4, 0, 7); ctx.fill(); ctx.stroke();
+  });
+}
+
+function drawSet(t) {
+  lumoOut = (() => { for (let k = 0; k < STORY.lines.length; k++) if (STORY.lines[k].who === 'lumo') return TIMING.lines[k].s - 0.9; return 1e9; })();
+  // parete calda di sera
+  const g = ctx.createLinearGradient(0, PY - 300, 0, WALL); g.addColorStop(0, '#FBF3E4'); g.addColorStop(1, '#F1E2C8');
+  ctx.fillStyle = g; ctx.fillRect(-400, PY - 400, 1900, WALL - PY + 400);
+  // carta da parati a righe leggere
+  ctx.fillStyle = 'rgba(14,34,64,.035)'; for (let x = -400; x < 1500; x += 60) ctx.fillRect(x, PY - 400, 26, WALL - PY + 400);
+  ctx.fillStyle = '#E6D3B3'; ctx.fillRect(-400, WALL - 120, 1900, 120);
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-400, WALL - 120); ctx.lineTo(1500, WALL - 120); ctx.stroke();
+  // pavimento in parquet
+  ctx.fillStyle = '#C99A6B'; ctx.fillRect(-400, WALL, 1900, 700);
+  ctx.strokeStyle = '#B5865A'; ctx.lineWidth = 3;
+  for (let k = -10; k <= 22; k++) { ctx.beginPath(); ctx.moveTo(k * 80, WALL); ctx.lineTo((k - 6) * 120 + 400, WALL + 500); ctx.stroke(); }
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-400, WALL); ctx.lineTo(1500, WALL); ctx.stroke();
+  // tappeto
+  ctx.fillStyle = '#E5484D'; ctx.beginPath(); ctx.ellipse(470, FLOOR + 6, 380, 46, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = YEL; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(470, FLOOR + 6, 330, 32, 0, 0, 7); ctx.stroke();
+  // finestra con la notte, luna e stelle
+  ctx.fillStyle = '#1B3157'; ctx.strokeStyle = NAVY; ctx.lineWidth = 6; rr(120, 520, 300, 380, 10); ctx.fill(); ctx.stroke();
+  ctx.save(); rr(120, 520, 300, 380, 10); ctx.clip();
+  ctx.fillStyle = '#FFF1C2'; ctx.beginPath(); ctx.arc(340, 600, 34, 0, 7); ctx.fill(); ctx.fillStyle = '#1B3157'; ctx.beginPath(); ctx.arc(356, 590, 30, 0, 7); ctx.fill();
+  [[170, 580], [230, 650], [300, 720], [190, 760], [380, 780], [260, 560]].forEach(([sx, sy], k) => { const tw2 = 0.5 + 0.5 * Math.sin(t * 3 + k * 1.7); ctx.fillStyle = 'rgba(255,255,255,' + (0.4 + 0.6 * tw2) + ')'; ctx.beginPath(); ctx.arc(sx, sy, 3 + 2 * tw2, 0, 7); ctx.fill(); });
+  ctx.fillStyle = '#26334D'; ctx.fillRect(120, 820, 300, 80); [[150, 790, 50], [230, 770, 70], [330, 800, 40]].forEach(([bx, by, bw]) => { ctx.fillRect(bx, by, bw, 60); ctx.fillStyle = YEL; ctx.fillRect(bx + 10, by + 12, 10, 10); ctx.fillStyle = '#26334D'; });
+  ctx.restore();
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(270, 520); ctx.lineTo(270, 900); ctx.moveTo(120, 700); ctx.lineTo(420, 700); ctx.stroke();
+  // tende
+  ctx.fillStyle = '#8EC5FF'; ctx.lineWidth = 5;
+  [[96, 1], [444, -1]].forEach(([cx2, d]) => { ctx.beginPath(); ctx.moveTo(cx2 - 30 * d, 500); ctx.lineTo(cx2 + 46 * d, 500); ctx.quadraticCurveTo(cx2 + 20 * d + Math.sin(t * 1.3) * 4, 720, cx2 + 50 * d, 930); ctx.lineTo(cx2 - 30 * d, 930); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+  ctx.fillStyle = '#7C8AA5'; rr(60, 488, 420, 18, 9); ctx.fill(); ctx.stroke();
+  // orologio che fa tic tac
+  ctx.fillStyle = WH; ctx.beginPath(); ctx.arc(600, 590, 52, 0, 7); ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+  ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(600, 590); ctx.lineTo(600, 556); ctx.stroke();
+  const sec = Math.floor(t) * Math.PI / 30 + Math.PI * 0.6; ctx.strokeStyle = '#E5484D'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(600, 590); ctx.lineTo(600 + Math.sin(sec) * 40, 590 - Math.cos(sec) * 40); ctx.stroke();
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(600, 590); ctx.lineTo(626, 600); ctx.stroke();
+  // ghirlanda di lucine sul muro
+  ctx.strokeStyle = '#2FBF71'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(460, 470); ctx.quadraticCurveTo(620, 540, 760, 470); ctx.stroke();
+  for (let k = 0; k < 7; k++) { const q = (k + 0.5) / 7, bx = lerp(460, 760, q), by = (1 - q) * (1 - q) * 470 + 2 * (1 - q) * q * 540 + q * q * 470 + 8; const on = Math.sin(t * 4 + k) > 0; ctx.fillStyle = on ? LIGHT_COLS[k % 4] : '#7C8AA5'; ctx.strokeStyle = NAVY; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(bx, by, 7, 10, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+  // divano dietro Salvo
+  ctx.fillStyle = '#2F5597'; ctx.strokeStyle = NAVY; ctx.lineWidth = 6;
+  rr(40, 1010, 480, 190, 40); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#3B66AE'; rr(70, 1120, 420, 120, 24); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#24467E'; rr(10, 1080, 80, 200, 30); ctx.fill(); ctx.stroke(); rr(470, 1080, 80, 200, 30); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = YEL; ctx.save(); ctx.translate(150, 1080); ctx.rotate(-0.2); rr(-46, -40, 92, 80, 20); ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = '#26334D'; ctx.fillRect(60, 1240, 18, 40); ctx.fillRect(482, 1240, 18, 40);
+  drawTree(t);
+}
+
+// la bolletta in mano a Salvo
+const PROPS = {salvo: {hand: 'r', draw: (x, y, t, f) => {
+  ctx.save(); ctx.translate(x + 4, y + 20); ctx.rotate(0.12 + Math.sin(t * 9) * 0.04);
+  ctx.fillStyle = WH; rr(-52, -136, 104, 136, 8); ctx.fill(); ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = NAVY; ctx.fillRect(-34, -116, 50, 10);
+  ctx.fillStyle = '#C9D3E3'; for (let k = 0; k < 3; k++) ctx.fillRect(-34, -94 + k * 18, 66 - (k === 2 ? 22 : 0), 7);
+  ctx.fillStyle = '#E5484D'; rr(-34, -40, 68, 22, 5); ctx.fill();
+  ctx.restore();
+}}};
+</script>
+<script src="../../strumenti/cartone3.js"></script>
+<script>ready();</script>
+</body>
+</html>

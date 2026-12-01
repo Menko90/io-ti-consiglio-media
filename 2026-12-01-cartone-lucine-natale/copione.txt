@@ -1,0 +1,25 @@
+COPIONE PER ELEVENLABS — Bolletta alta? / Colpa delle lucine di Natale.
+
+Un file per personaggio. Incolla le battute così come sono, nell'ordine.
+Tra una battuta e l'altra lascia il segno di pausa <break time="1.5s" /> (già messo qui sotto).
+Se la tua voce non rispetta la pausa, genera invece un file per battuta e chiamalo col numero (01, 02...).
+
+=== Salvo — file «salvo.mp3» ===
+[01 · urlando, esasperato] Tommy! Spegni subito quelle lucine!
+[03 · urlando, esasperato] E allora perché la bolletta è così alta?!
+[07 · urlando, esasperato] DOVE?!
+Testo da incollare:
+Tommy! Spegni subito quelle lucine! <break time="1.5s" /> E allora perché la bolletta è così alta?! <break time="1.5s" /> DOVE?!
+
+=== Tommy — file «tommy.mp3» ===
+[02 · calmo, un po' saccente] Papà, sono a LED. Consumano pochissimo.
+[04 · normale] Chiedilo a lui.
+Testo da incollare:
+Papà, sono a LED. Consumano pochissimo. <break time="1.5s" /> Chiedilo a lui.
+
+=== Lumo (la lampadina) — file «lumo.mp3» ===
+[05 · calmo, un po' saccente] Le lucine non c’entrano.
+[06 · calmo, un po' saccente] Il problema è scritto in bolletta. Ma quasi nessuno lo legge.
+[08 · normale] Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+Testo da incollare:
+Le lucine non c’entrano. <break time="1.5s" /> Il problema è scritto in bolletta. Ma quasi nessuno lo legge. <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.

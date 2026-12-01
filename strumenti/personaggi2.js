@@ -64,7 +64,8 @@ function face(cx, cy, r, f, t, kind) {
   ctx.beginPath();
   if (m === 'talk' || m === 'shout') {
     const big = m === 'shout' ? 1.6 : 1;
-    const o = (0.05 + 0.14 * Math.abs(Math.sin(t * 13))) * big;
+    // f.amp (0..1) = volume della voce in quel fotogramma: bocca sincronizzata col doppiaggio
+    const o = (f.amp !== undefined ? 0.025 + 0.17 * f.amp : 0.05 + 0.14 * Math.abs(Math.sin(t * 13))) * big;
     ctx.ellipse(cx, my + r * 0.02, r * 0.17 * (m === 'shout' ? 1.4 : 1), r * o, 0, 0, 7); ctx.fill();
     if (o > 0.1) { ctx.fillStyle = '#E5484D'; ctx.beginPath(); ctx.ellipse(cx, my + r * o * 0.55, r * 0.09, r * Math.min(0.06, o * 0.4), 0, 0, 7); ctx.fill(); }
   }
@@ -77,7 +78,7 @@ function face(cx, cy, r, f, t, kind) {
   else if (m === 'wavy') { ctx.moveTo(cx - r * 0.2, my); for (let k = 1; k <= 12; k++) ctx.lineTo(cx - r * 0.2 + k * r * 0.4 / 12, my + r * 0.04 * Math.sin(k * 1.3)); ctx.stroke(); }
   else { ctx.moveTo(cx - r * 0.16, my); ctx.lineTo(cx + r * 0.16, my); ctx.stroke(); }
   if (kind === 'salvo' || kind === 'nino') {
-    const wig = (m === 'talk' || m === 'shout') ? Math.sin(t * 13) * r * 0.02 : 0;
+    const wig = (m === 'talk' || m === 'shout') ? (f.amp !== undefined ? f.amp * r * 0.03 : Math.sin(t * 13) * r * 0.02) : 0;
     ctx.fillStyle = kind === 'salvo' ? LOOK.salvo.hair : '#E8E8E8'; ctx.strokeStyle = NAVY; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(cx - r * 0.16, cy + r * 0.37 + wig, r * 0.21, r * 0.085, -0.25, 0, 7); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(cx + r * 0.16, cy + r * 0.37 + wig, r * 0.21, r * 0.085, 0.25, 0, 7); ctx.fill(); ctx.stroke();
