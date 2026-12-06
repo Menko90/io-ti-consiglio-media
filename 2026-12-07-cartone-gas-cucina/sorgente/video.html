@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Cartone v3 · Gas in cucina · io ti consiglio</title>
+<style>
+@font-face{font-family:'PoppinsLocal';font-weight:500;src:url('file:///usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf') format('truetype');}
+@font-face{font-family:'PoppinsLocal';font-weight:700;src:url('file:///usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf') format('truetype');}
+html,body{margin:0;background:#0E2240}canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../strumenti/base.js"></script>
+<script src="../../strumenti/personaggi2.js"></script>
+<script src="dati.js"></script>
+<script>
+// Cucina di sera: piastrelle, fornelli con la pentola che bolle a sinistra, frigo a destra,
+// lampadario a sospensione al centro: la lampadina è Lumo.
+const WALL = 1262;
+const LAMP = {x: 520, y: 560};
+const LUMO_HOME = {x: 520, y: 586};
+const LUMO_SPOT = {x: 510, y: 690, s: 2.8};
+let lumoOut = 1e9;
+
+function drawLamp(t) {
+  const sw = Math.sin(t * 1.2) * 0.03;
+  ctx.save(); ctx.translate(LAMP.x, PY - 300); ctx.rotate(sw);
+  const dy = LAMP.y - (PY - 300);
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, dy - 40); ctx.stroke();
+  // paralume
+  ctx.fillStyle = '#E5484D'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-26, dy - 44); ctx.lineTo(26, dy - 44); ctx.lineTo(86, dy + 6); ctx.lineTo(-86, dy + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(-18, dy - 38); ctx.lineTo(-4, dy - 38); ctx.lineTo(-30, dy); ctx.lineTo(-56, dy); ctx.closePath(); ctx.fill();
+  // la lampadina che diventa Lumo: trema, poi resta solo il portalampada
+  if (t < lumoOut + 0.05) {
+    const sh = t > lumoOut - 0.7 ? Math.sin(t * 70) * 3 * clamp((t - (lumoOut - 0.7)) / 0.3) : 0, gr = t > lumoOut - 0.7 ? 1 + 0.35 * clamp((t - (lumoOut - 0.7)) / 0.6) : 1;
+    ctx.save(); ctx.translate(sh, dy + 26); ctx.scale(gr, gr);
+    ctx.fillStyle = 'rgba(255,197,49,.45)'; ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fill();
+    bulb(0, 0, 0.5, YEL, WH, NAVY); ctx.restore();
+  } else { ctx.fillStyle = '#7C8AA5'; ctx.strokeStyle = NAVY; ctx.lineWidth = 4; rr(-12, dy + 2, 24, 18, 4); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawStove(t) {
+  // mobile basso con fornelli
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 6;
+  ctx.fillStyle = '#FFFFFF'; rr(-60, 1010, 520, 260, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7C8AA5'; rr(-70, 992, 540, 26, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#E8EDF5'; [[0, 1040], [230, 1040]].forEach(([x, y]) => { rr(x, y, 200, 200, 8); ctx.fill(); ctx.stroke(); dot(x + 170, y + 30, 8, '#26334D', 3); });
+  // fornello e pentola sul fuoco
+  const fx = 330;
+  for (let k = 0; k < 5; k++) { const a = Math.sin(t * 14 + k * 1.7) * 4; ctx.fillStyle = k % 2 ? '#5BB8FF' : '#8FD3FF'; ctx.beginPath(); ctx.ellipse(fx - 40 + k * 20, 984 + a * 0.3, 8, 14 + a, 0, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#9AAAC4'; ctx.strokeStyle = NAVY; ctx.lineWidth = 6; rr(fx - 84, 880, 168, 104, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7C8CA8'; ctx.fillRect(fx - 84, 900, 168, 14); ctx.strokeRect(fx - 84, 900, 168, 14);
+  ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(fx - 84, 912); ctx.lineTo(fx - 112, 904); ctx.moveTo(fx + 84, 912); ctx.lineTo(fx + 112, 904); ctx.stroke();
+  // coperchio che saltella
+  const hop = Math.max(0, Math.sin(t * 9)) * 6;
+  ctx.fillStyle = '#B7C3D6'; ctx.beginPath(); ctx.ellipse(fx, 878 - hop, 92, 16, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  dot(fx, 858 - hop, 10, '#26334D', 4);
+  // vapore
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  for (let k = 0; k < 3; k++) { const o = (t * 0.6 + k / 3) % 1; ctx.globalAlpha = 1 - o; ctx.beginPath(); const x0 = fx - 40 + k * 40, y0 = 850 - o * 160; ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x0 + 18 * Math.sin(t * 3 + k), y0 - 30, x0, y0 - 60); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+
+function drawSet(t) {
+  lumoOut = (() => { for (let k = 0; k < STORY.lines.length; k++) if (STORY.lines[k].who === 'lumo') return TIMING.lines[k].s - 0.9; return 1e9; })();
+  // parete verde chiaro con piastrelle
+  ctx.fillStyle = '#E4F1E8'; ctx.fillRect(-400, PY - 400, 1900, WALL - PY + 400);
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-400, 760, 1900, WALL - 760);
+  ctx.strokeStyle = 'rgba(14,34,64,.12)'; ctx.lineWidth = 3;
+  for (let y = 760; y < WALL; y += 60) { ctx.beginPath(); ctx.moveTo(-400, y); ctx.lineTo(1500, y); ctx.stroke(); }
+  for (let x = -400; x < 1500; x += 60) { ctx.beginPath(); ctx.moveTo(x, 760); ctx.lineTo(x, WALL); ctx.stroke(); }
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-400, 760); ctx.lineTo(1500, 760); ctx.stroke();
+  // pavimento a scacchi
+  ctx.fillStyle = '#F3E9D8'; ctx.fillRect(-400, WALL, 1900, 700);
+  ctx.fillStyle = '#D9C6A5';
+  for (let r = 0; r < 6; r++) for (let c = -8; c < 20; c++) if ((r + c) % 2) { const y0 = WALL + r * 40, y1 = y0 + 40, sk = (y) => (y - WALL) * 0.5; ctx.beginPath(); ctx.moveTo(c * 90 - sk(y0) * (c - 6) / 6, y0); ctx.lineTo((c + 1) * 90 - sk(y0) * (c - 5) / 6, y0); ctx.lineTo((c + 1) * 90 - sk(y1) * (c - 5) / 6, y1); ctx.lineTo(c * 90 - sk(y1) * (c - 6) / 6, y1); ctx.closePath(); ctx.fill(); }
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-400, WALL); ctx.lineTo(1500, WALL); ctx.stroke();
+  // pensili in alto a sinistra
+  ctx.fillStyle = '#FFC531'; ctx.strokeStyle = NAVY; ctx.lineWidth = 6;
+  [[-40, 440], [190, 440]].forEach(([x, y]) => { rr(x, y, 220, 230, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = WH; rr(x + 150, y + 180, 40, 12, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#FFC531'; });
+  // cappa
+  ctx.fillStyle = '#B7C3D6'; ctx.beginPath(); ctx.moveTo(250, 690); ctx.lineTo(410, 690); ctx.lineTo(440, 760); ctx.lineTo(220, 760); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // finestra con la sera
+  ctx.fillStyle = '#1B3157'; rr(640, 470, 240, 250, 10); ctx.fill(); ctx.stroke();
+  ctx.save(); rr(640, 470, 240, 250, 10); ctx.clip();
+  ctx.fillStyle = '#FFF1C2'; ctx.beginPath(); ctx.arc(820, 530, 26, 0, 7); ctx.fill(); ctx.fillStyle = '#1B3157'; ctx.beginPath(); ctx.arc(833, 522, 23, 0, 7); ctx.fill();
+  [[680, 520], [730, 600], [700, 660], [850, 640]].forEach(([sx, sy], k) => { const tw2 = 0.5 + 0.5 * Math.sin(t * 3 + k * 1.7); ctx.fillStyle = 'rgba(255,255,255,' + (0.4 + 0.6 * tw2) + ')'; ctx.beginPath(); ctx.arc(sx, sy, 3 + 2 * tw2, 0, 7); ctx.fill(); });
+  ctx.restore();
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(760, 470); ctx.lineTo(760, 720); ctx.stroke();
+  ctx.fillStyle = WH; rr(626, 714, 268, 18, 6); ctx.fill(); ctx.stroke();
+  // vasetto di basilico sul davanzale
+  ctx.fillStyle = '#E5484D'; rr(670, 680, 46, 36, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#2FBF71'; [[680, 670], [693, 660], [706, 672]].forEach(([lx, ly]) => { ctx.beginPath(); ctx.ellipse(lx, ly, 12, 18, 0, 0, 7); ctx.fill(); ctx.stroke(); });
+  // calendario
+  ctx.fillStyle = WH; rr(500, 800, 120, 140, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#E5484D'; ctx.fillRect(500, 800, 120, 34); ctx.strokeRect(500, 800, 120, 34);
+  ctx.fillStyle = '#C9D3E3'; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) ctx.fillRect(512 + c * 26, 848 + r * 28, 18, 18);
+  // frigorifero a destra
+  ctx.fillStyle = '#F2F5FA'; ctx.strokeStyle = NAVY; ctx.lineWidth = 6; rr(930, 640, 260, 640, 22); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(930, 860); ctx.lineTo(1190, 860); ctx.stroke();
+  ctx.fillStyle = '#9AAAC4'; rr(950, 760, 16, 80, 8); ctx.fill(); ctx.stroke(); rr(950, 890, 16, 110, 8); ctx.fill(); ctx.stroke();
+  // calamite e disegno attaccato al frigo
+  dot(1040, 700, 12, '#E5484D', 4); dot(1120, 920, 12, YEL, 4);
+  ctx.fillStyle = WH; ctx.save(); ctx.translate(1060, 990); ctx.rotate(0.08); rr(-50, -40, 100, 110, 4); ctx.fill(); ctx.stroke(); ctx.fillStyle = YEL; ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.fill(); ctx.restore();
+  drawStove(t);
+  drawLamp(t);
+}
+
+// la bolletta del gas in mano a Lucia
+const PROPS = {lucia: {hand: 'r', draw: (x, y, t, f) => {
+  ctx.save(); ctx.translate(x + 4, y + 20); ctx.rotate(0.12 + Math.sin(t * 9) * 0.04);
+  ctx.fillStyle = WH; rr(-52, -136, 104, 136, 8); ctx.fill(); ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = '#5BB8FF'; ctx.beginPath(); ctx.moveTo(-26, -100); ctx.quadraticCurveTo(-38, -118, -26, -130); ctx.quadraticCurveTo(-14, -118, -26, -100); ctx.fill();
+  ctx.fillStyle = NAVY; ctx.fillRect(-8, -122, 42, 10);
+  ctx.fillStyle = '#C9D3E3'; for (let k = 0; k < 3; k++) ctx.fillRect(-34, -90 + k * 18, 66 - (k === 2 ? 22 : 0), 7);
+  ctx.fillStyle = '#E5484D'; rr(-34, -40, 68, 22, 5); ctx.fill();
+  ctx.restore();
+}}};
+</script>
+<script src="../../strumenti/cartone3.js"></script>
+<script>ready();</script>
+</body>
+</html>

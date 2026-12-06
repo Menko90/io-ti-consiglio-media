@@ -1,0 +1,30 @@
+{
+  "title": ["Bolletta del gas più alta?", "Eppure non è cambiato niente."],
+  "caption": "Cucina, sera",
+  "bpm": 106,
+  "pre": 0.3,
+  "gap": 0.3,
+  "cam0": {"z": 1.38, "x": 400, "y": 980},
+  "cast": {
+    "lucia": {"x": 300, "h": 570, "dir": 1, "pose": "holdup", "face": "angry"},
+    "salvo": {"x": 720, "h": 600, "dir": -1, "pose": "idle", "face": "listen"}
+  },
+  "lines": [
+    {"who": "lucia", "mood": "shout", "pose": "holdup", "text": "Salvo! Il gas è salito ancora!",
+     "others": {"salvo": {"face": "shock", "emote": "!"}}},
+    {"who": "salvo", "mood": "worried", "pose": "shrug", "text": "Ma se i termosifoni li teniamo bassi!",
+     "others": {"lucia": {"pose": "holdup", "face": "annoyed"}}},
+    {"who": "lucia", "mood": "talk", "pose": "pointback", "text": "E la pasta la cuocio pure col coperchio!",
+     "others": {"salvo": {"pose": "think", "face": "worried"}}},
+    {"who": "salvo", "mood": "shout", "pose": "fist", "text": "Allora è il contatore che corre di notte!",
+     "others": {"lucia": {"pose": "hips", "face": "bored", "emote": "?"}}},
+    {"who": "lumo", "mood": "calm", "text": "Il contatore non corre.", "cam": "lumo",
+     "others": {"salvo": {"pose": "shock", "face": "shock", "emote": "!"}, "lucia": {"pose": "shock", "face": "shock"}}},
+    {"who": "lumo", "mood": "calm", "text": "Guardate la lettura in bolletta. Accanto c’è una parolina.", "cam": "wide", "maxW": 800,
+     "others": {"salvo": {"pose": "idle", "face": "worried", "emote": "sweat"}, "lucia": {"pose": "think", "face": "worried"}}},
+    {"who": "salvo", "mood": "shout", "pose": "shock", "text": "QUALE?!",
+     "others": {"lucia": {"pose": "shrug", "face": "worried", "emote": "?"}}}
+  ],
+  "endq": [["E", "tu,", "la", "tua", "lettura"], ["l’hai", "mai", "controllata?"]],
+  "cta": {"text": "Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis."}
+}

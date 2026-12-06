@@ -1,0 +1,25 @@
+COPIONE PER ELEVENLABS — Bolletta del gas più alta? / Eppure non è cambiato niente.
+
+Un file per personaggio. Incolla le battute così come sono, nell'ordine.
+Tra una battuta e l'altra lascia il segno di pausa <break time="1.5s" /> (già messo qui sotto).
+Se la tua voce non rispetta la pausa, genera invece un file per battuta e chiamalo col numero (01, 02...).
+
+=== Lucia — file «lucia.mp3» ===
+[01 · urlando, esasperato] Salvo! Il gas è salito ancora!
+[03 · normale] E la pasta la cuocio pure col coperchio!
+Testo da incollare:
+Salvo! Il gas è salito ancora! <break time="1.5s" /> E la pasta la cuocio pure col coperchio!
+
+=== Salvo — file «salvo.mp3» ===
+[02 · preoccupato] Ma se i termosifoni li teniamo bassi!
+[04 · urlando, esasperato] Allora è il contatore che corre di notte!
+[07 · urlando, esasperato] QUALE?!
+Testo da incollare:
+Ma se i termosifoni li teniamo bassi! <break time="1.5s" /> Allora è il contatore che corre di notte! <break time="1.5s" /> QUALE?!
+
+=== Lumo (la lampadina) — file «lumo.mp3» ===
+[05 · calmo, un po' saccente] Il contatore non corre.
+[06 · calmo, un po' saccente] Guardate la lettura in bolletta. Accanto c’è una parolina.
+[08 · normale] Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+Testo da incollare:
+Il contatore non corre. <break time="1.5s" /> Guardate la lettura in bolletta. Accanto c’è una parolina. <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
