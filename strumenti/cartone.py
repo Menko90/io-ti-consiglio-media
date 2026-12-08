@@ -49,10 +49,10 @@ def plan_cuts(regs, weights):
     gaps = [((regs[i][1] + regs[i + 1][0]) / 2 / SR, (regs[i + 1][0] - regs[i][1]) / SR) for i in range(len(regs) - 1)]
     t0, t1 = regs[0][0] / SR, regs[-1][1] / SR
     exp = t0 + (t1 - t0) * np.cumsum(weights)[:-1] / np.sum(weights)
-    sigma = max(0.5, 0.4 * (t1 - t0) / n)
+    sigma = max(0.5, 0.25 * (t1 - t0) / n)
     G, K, INF = len(gaps), n - 1, 1e18
     cost = np.full((K, G), INF); back = np.zeros((K, G), int)
-    c = lambda k, g: ((gaps[g][0] - exp[k]) / sigma) ** 2 - 40 * min(gaps[g][1], 2.0)
+    c = lambda k, g: ((gaps[g][0] - exp[k]) / sigma) ** 2 - 15 * min(gaps[g][1], 2.0)
     for g in range(G): cost[0, g] = c(0, g)
     for k in range(1, K):
         best, arg = INF, -1
@@ -75,7 +75,8 @@ def split_lines(x, texts):
     else:
         L = [regs[i + 1][0] - regs[i][1] for i in range(len(regs) - 1)]
         order = sorted(range(len(L)), key=lambda i: L[i], reverse=True)
-        clear = len(L) == k - 1 or L[order[k - 2]] >= 1.35 * L[order[k - 1]]
+        # pause «nette» solo se lunghe (il segno di pausa è stato rispettato), altrimenti decide anche il testo
+        clear = len(L) == k - 1 or (L[order[k - 2]] >= 0.8 * SR and L[order[k - 2]] >= 1.35 * L[order[k - 1]])
         cuts = sorted(order[:k - 1]) if clear else plan_cuts(regs, [len(t) + 4 for t in texts])
         print('taglio', 'sulle pause più lunghe' if clear else 'con pause e lunghezza dei testi')
     out, a = [], 0
