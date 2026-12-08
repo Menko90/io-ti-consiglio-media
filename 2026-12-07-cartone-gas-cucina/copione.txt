@@ -23,3 +23,8 @@ Ma se i termosifoni li teniamo bassi! <break time="1.5s" /> Allora è il contato
 [08 · normale] Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
 Testo da incollare:
 Il contatore non corre. <break time="1.5s" /> Guardate la lettura in bolletta. Accanto c’è una parolina. <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+
+=== IN ALTERNATIVA: UN SOLO AUDIO, tutte le battute in ordine, anche con una voce sola ===
+Va bene la voce che usi sempre: i personaggi li differenzio io cambiando il tono a ciascuno.
+Testo da incollare:
+Salvo! Il gas è salito ancora! <break time="1.5s" /> Ma se i termosifoni li teniamo bassi! <break time="1.5s" /> E la pasta la cuocio pure col coperchio! <break time="1.5s" /> Allora è il contatore che corre di notte! <break time="1.5s" /> Il contatore non corre. <break time="1.5s" /> Guardate la lettura in bolletta. Accanto c’è una parolina. <break time="1.5s" /> QUALE?! <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.

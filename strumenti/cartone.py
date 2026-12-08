@@ -5,6 +5,9 @@
       <personaggio>.mp3  un file per personaggio con TUTTE le sue battute in ordine, separate da pause
                          (si taglia sulle pause più lunghe: servono pause tra battute più lunghe di quelle interne)
       oppure 01.mp3, 02.mp3 ...  un file per battuta, numerato come nel copione (fine = battuta finale di Lumo)
+      oppure UN SOLO file (nome qualsiasi) con tutte le battute in ordine: si taglia sulle pause e sulla lunghezza
+                         dei testi; se è la stessa voce per tutti, ogni personaggio prende un tono diverso (PITCH,
+                         disattivabile con "pitch": false in storia.json)
 
 Uso:
   python3 cartone.py <cartella> copione      -> scrive copione.txt (testi da incollare su ElevenLabs)
@@ -40,18 +43,59 @@ def speech_regions(x):
     return [[a * hop, b * hop] for a, b in regs]
 
 
-def split_lines(x, k):
-    """Divide un file in k battute tagliando sulle k-1 pause più lunghe."""
+def plan_cuts(regs, weights):
+    """Sceglie len(weights)-1 pause tra le parti parlate: lunghe e vicine a dove il testo fa prevedere il cambio."""
+    n = len(weights)
+    gaps = [((regs[i][1] + regs[i + 1][0]) / 2 / SR, (regs[i + 1][0] - regs[i][1]) / SR) for i in range(len(regs) - 1)]
+    t0, t1 = regs[0][0] / SR, regs[-1][1] / SR
+    exp = t0 + (t1 - t0) * np.cumsum(weights)[:-1] / np.sum(weights)
+    sigma = max(0.5, 0.4 * (t1 - t0) / n)
+    G, K, INF = len(gaps), n - 1, 1e18
+    cost = np.full((K, G), INF); back = np.zeros((K, G), int)
+    c = lambda k, g: ((gaps[g][0] - exp[k]) / sigma) ** 2 - 40 * min(gaps[g][1], 2.0)
+    for g in range(G): cost[0, g] = c(0, g)
+    for k in range(1, K):
+        best, arg = INF, -1
+        for g in range(G):
+            if g >= 1 and cost[k - 1, g - 1] < best: best, arg = cost[k - 1, g - 1], g - 1
+            if arg >= 0: cost[k, g] = best + c(k, g); back[k, g] = arg
+    g = int(np.argmin(cost[K - 1])); cuts = [g]
+    for k in range(K - 1, 0, -1): g = int(back[k, g]); cuts.append(g)
+    return sorted(cuts)
+
+
+def split_lines(x, texts):
+    """Divide un file nelle battute `texts` (in ordine). Se le pause tra battute sono nettamente più lunghe
+    di quelle interne taglia sulle più lunghe; altrimenti usa anche la lunghezza dei testi per capire dove tagliare."""
+    k = len(texts)
     regs = speech_regions(x)
     if len(regs) < k:
         raise SystemExit(f'trovate solo {len(regs)} parti parlate, ne servono {k}: allunga le pause tra le battute')
-    gaps = sorted(range(len(regs) - 1), key=lambda i: regs[i + 1][0] - regs[i][1], reverse=True)[:k - 1]
-    cuts = sorted(gaps)
+    if k == 1: cuts = []
+    else:
+        L = [regs[i + 1][0] - regs[i][1] for i in range(len(regs) - 1)]
+        order = sorted(range(len(L)), key=lambda i: L[i], reverse=True)
+        clear = len(L) == k - 1 or L[order[k - 2]] >= 1.35 * L[order[k - 1]]
+        cuts = sorted(order[:k - 1]) if clear else plan_cuts(regs, [len(t) + 4 for t in texts])
+        print('taglio', 'sulle pause più lunghe' if clear else 'con pause e lunghezza dei testi')
     out, a = [], 0
     for c in cuts + [len(regs) - 1]:
         out.append([regs[a][0], regs[c][1]]); a = c + 1
     pad = int(0.04 * SR)
-    return [x[max(0, s - pad):min(len(x), e + pad)] for s, e in out]
+    segs = [x[max(0, s - pad):min(len(x), e + pad)] for s, e in out]
+    for t, sg in zip(texts, segs): print(f'  {len(sg) / SR:5.2f} s  {t}')
+    return segs
+
+
+# un'unica voce per tutti: ogni personaggio prende un tono diverso (semitoni). Lumo resta la voce originale del brand.
+PITCH = {'lumo': 0, 'salvo': -2.5, 'nino': -4, 'tommy': 4, 'lucia': 5.5}
+
+
+def pitch(seg, semis):
+    if not semis: return seg
+    tmp = '/tmp/_pitch_in.wav'; write_wav(tmp, seg)
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', tmp, '-af', f'rubberband=pitch={2 ** (semis / 12):.4f}', '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.int16).astype(np.float32) / 32768
 
 
 def envelope(seg):
@@ -79,11 +123,19 @@ def voices(folder, story):
                 x = load_audio(f); r = speech_regions(x)
                 segs[i] = x[max(0, r[0][0] - 1800):min(len(x), r[-1][1] + 1800)]
     else:
-        for who in sorted(set(it['who'] for it in items)):
-            f = [p for p in files if os.path.basename(p).lower().startswith(who)]
-            if not f: continue
-            idx = [i for i, it in enumerate(items) if it['who'] == who]
-            for i, s in zip(idx, split_lines(load_audio(f[0]), len(idx))): segs[i] = s
+        named = {who: [p for p in files if os.path.basename(p).lower().startswith(who)] for who in set(it['who'] for it in items)}
+        others = [p for p in files if not any(p in v for v in named.values())]
+        if not any(named.values()) and len(others) == 1:
+            # un unico file con tutte le battute in ordine (anche dette dalla stessa voce)
+            print('un unico file per tutte le battute:', os.path.basename(others[0]))
+            segs = split_lines(load_audio(others[0]), [it['text'] for it in items])
+            fx = story.get('pitch', PITCH)
+            if fx: segs = [pitch(sg, fx.get(it['who'], 0)) for sg, it in zip(segs, items)]
+        else:
+            for who, f in named.items():
+                if not f: continue
+                idx = [i for i, it in enumerate(items) if it['who'] == who]
+                for i, sg in zip(idx, split_lines(load_audio(f[0]), [items[i]['text'] for i in idx])): segs[i] = sg
     missing = [i + 1 for i, s in enumerate(segs) if s is None]
     if missing: print('ATTENZIONE: manca la voce delle battute', missing, '(uso i tempi stimati)')
     return segs
@@ -188,6 +240,10 @@ def copione(folder, story):
         out.append('Testo da incollare:')
         out.append(' <break time="1.5s" /> '.join(items[i]['text'] for i in idx))
         out.append('')
+    out += ['=== IN ALTERNATIVA: UN SOLO AUDIO, tutte le battute in ordine, anche con una voce sola ===',
+            'Va bene la voce che usi sempre: i personaggi li differenzio io cambiando il tono a ciascuno.',
+            'Testo da incollare:',
+            ' <break time="1.5s" /> '.join(it['text'] for it in items), '']
     p = os.path.join(folder, 'copione.txt'); open(p, 'w').write('\n'.join(out)); print(p)
 
 

@@ -23,3 +23,8 @@ Papà, sono a LED. Consumano pochissimo. <break time="1.5s" /> Chiedilo a lui.
 [08 · normale] Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
 Testo da incollare:
 Le lucine non c’entrano. <break time="1.5s" /> Il problema è scritto in bolletta. Ma quasi nessuno lo legge. <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+
+=== IN ALTERNATIVA: UN SOLO AUDIO, tutte le battute in ordine, anche con una voce sola ===
+Va bene la voce che usi sempre: i personaggi li differenzio io cambiando il tono a ciascuno.
+Testo da incollare:
+Tommy! Spegni subito quelle lucine! <break time="1.5s" /> Papà, sono a LED. Consumano pochissimo. <break time="1.5s" /> E allora perché la bolletta è così alta?! <break time="1.5s" /> Chiedilo a lui. <break time="1.5s" /> Le lucine non c’entrano. <break time="1.5s" /> Il problema è scritto in bolletta. Ma quasi nessuno lo legge. <break time="1.5s" /> DOVE?! <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
