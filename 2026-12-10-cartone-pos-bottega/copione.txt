@@ -20,6 +20,11 @@ Nino, ma io ho solo la carta! <break time="1.5s" /> Hai provato a spegnerlo e ri
 === Lumo (la lampadina) — file «lumo.mp3» ===
 [05 · calmo, un po' saccente] Il POS non fa i capricci.
 [06 · calmo, un po' saccente] Il problema è quello che ci sta dietro.
-[08 · normale] Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+[08 · normale] Scrivici su WhatsApp: lo guardiamo insieme, gratis.
 Testo da incollare:
-Il POS non fa i capricci. <break time="1.5s" /> Il problema è quello che ci sta dietro. <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+Il POS non fa i capricci. <break time="1.5s" /> Il problema è quello che ci sta dietro. <break time="1.5s" /> Scrivici su WhatsApp: lo guardiamo insieme, gratis.
+
+=== IN ALTERNATIVA: UN SOLO AUDIO, tutte le battute in ordine, anche con una voce sola ===
+Va bene la voce che usi sempre: i personaggi li differenzio io cambiando il tono a ciascuno.
+Testo da incollare:
+Niente da fare! Il POS non va! <break time="1.5s" /> Nino, ma io ho solo la carta! <break time="1.5s" /> È la terza volta oggi! Che figura! <break time="1.5s" /> Hai provato a spegnerlo e riaccenderlo? <break time="1.5s" /> Il POS non fa i capricci. <break time="1.5s" /> Il problema è quello che ci sta dietro. <break time="1.5s" /> DIETRO DOVE?! <break time="1.5s" /> Scrivici su WhatsApp: lo guardiamo insieme, gratis.

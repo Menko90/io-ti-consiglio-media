@@ -26,5 +26,5 @@
      "others": {"tommy": {"pose": "shrug", "face": "smug"}}}
   ],
   "endq": [["E", "il", "tuo", "POS,"], ["ti", "lascia", "mai", "a", "piedi?"]],
-  "cta": {"text": "Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis."}
+  "cta": {"text": "Scrivici su WhatsApp: lo guardiamo insieme, gratis.", "band": ["Scrivici su WhatsApp:", "POS, fibra e telefono li guardiamo insieme."]}
 }

@@ -187,8 +187,10 @@ function endCard(t) {
   if (p > 0) {
     ctx.save(); ctx.translate(-(1 - p) * 1080, 0);
     ctx.fillStyle = YEL; ctx.fillRect(0, 1145, W, 300);
-    txt('Mandaci la foto della bolletta', 84, 1218, fit('Mandaci la foto della bolletta', 48, 700, 856), 700, NAVY);
-    txt('su WhatsApp, te la guardiamo gratis.', 84, 1278, fit('su WhatsApp, te la guardiamo gratis.', 48, 700, 856), 500, NAVY);
+    // fascia finale: di base la bolletta; per gli altri servizi la storia può dare cta.band = [riga1, riga2]
+    const band = (STORY.cta && STORY.cta.band) || ['Mandaci la foto della bolletta', 'su WhatsApp, te la guardiamo gratis.'];
+    txt(band[0], 84, 1218, fit(band[0], 48, 700, 856), 700, NAVY);
+    txt(band[1], 84, 1278, fit(band[1], 48, 700, 856), 500, NAVY);
     const pulse = 1 + 0.035 * Math.max(0, Math.sin((lt - 2) * 4));
     ctx.save(); ctx.translate(84, 1394); ctx.scale(pulse, pulse); txt('+39 375 504 9079', 0, 0, fit('+39 375 504 9079', 92, 700, 820), 700, NAVY); ctx.restore();
     ctx.restore();
