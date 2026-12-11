@@ -43,10 +43,19 @@ def models():
             print("scarico", name); urllib.request.urlretrieve(url, p)
 
 
+WORDS = {"POS": "pos"}  # sigle che si leggono come parola, non lettera per lettera
+
+
+def fix(w):
+    core = w.strip("!?.,:;")
+    if core in WORDS: return w.replace(core, WORDS[core])
+    return w.capitalize() if w.isupper() and len(w) > 3 else w
+
+
 def say(text):
     text = SPOKEN.get(text, text)
     # le parole tutte maiuscole («QUALE?!») si leggono come parole normali
-    return " ".join(w.capitalize() if w.isupper() and len(w) > 3 else w for w in text.split())
+    return " ".join(fix(w) for w in text.split())
 
 
 def main():
