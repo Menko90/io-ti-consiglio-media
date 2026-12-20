@@ -1,0 +1,30 @@
+COPIONE PER ELEVENLABS — Bolletta ancora intestata / al vecchio proprietario?
+
+Un file per personaggio. Incolla le battute così come sono, nell'ordine.
+Tra una battuta e l'altra lascia il segno di pausa <break time="1.5s" /> (già messo qui sotto).
+Se la tua voce non rispetta la pausa, genera invece un file per battuta e chiamalo col numero (01, 02...).
+
+=== Nino — file «nino.mp3» ===
+[01 · urlando, esasperato] Salvo! Questa bolletta non è intestata a me!
+[03 · normale] Appunto! È ancora a nome del vecchio proprietario!
+[07 · urlando, esasperato] E COSA SERVE?!
+Testo da incollare:
+Salvo! Questa bolletta non è intestata a me! <break time="1.5s" /> Appunto! È ancora a nome del vecchio proprietario! <break time="1.5s" /> E COSA SERVE?!
+
+=== Salvo — file «salvo.mp3» ===
+[02 · calmo, un po' saccente] Nino, ma ci abiti da vent’anni!
+[04 · calmo, un po' saccente] E vabbè, tanto la paghi tu. Che cambia?
+Testo da incollare:
+Nino, ma ci abiti da vent’anni! <break time="1.5s" /> E vabbè, tanto la paghi tu. Che cambia?
+
+=== Lumo (la lampadina) — file «lumo.mp3» ===
+[05 · calmo, un po' saccente] Cambia eccome.
+[06 · calmo, un po' saccente] Si chiama voltura. Ma quasi nessuno sa cosa serve.
+[08 · normale] Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+Testo da incollare:
+Cambia eccome. <break time="1.5s" /> Si chiama voltura. Ma quasi nessuno sa cosa serve. <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+
+=== IN ALTERNATIVA: UN SOLO AUDIO, tutte le battute in ordine, anche con una voce sola ===
+Va bene la voce che usi sempre: i personaggi li differenzio io cambiando il tono a ciascuno.
+Testo da incollare:
+Salvo! Questa bolletta non è intestata a me! <break time="1.5s" /> Nino, ma ci abiti da vent’anni! <break time="1.5s" /> Appunto! È ancora a nome del vecchio proprietario! <break time="1.5s" /> E vabbè, tanto la paghi tu. Che cambia? <break time="1.5s" /> Cambia eccome. <break time="1.5s" /> Si chiama voltura. Ma quasi nessuno sa cosa serve. <break time="1.5s" /> E COSA SERVE?! <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.

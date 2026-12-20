@@ -1,0 +1,30 @@
+COPIONE PER ELEVENLABS — Il telefono squilla a vuoto? / Il cliente non aspetta.
+
+Un file per personaggio. Incolla le battute così come sono, nell'ordine.
+Tra una battuta e l'altra lascia il segno di pausa <break time="1.5s" /> (già messo qui sotto).
+Se la tua voce non rispetta la pausa, genera invece un file per battuta e chiamalo col numero (01, 02...).
+
+=== Lucia — file «lucia.mp3» ===
+[01 · urlando, esasperato] Pronto?! Pronto?! Ha riattaccato un’altra volta!
+[03 · urlando, esasperato] Non posso rispondere a due telefoni insieme!
+[07 · urlando, esasperato] E COME DEVONO ARRIVARE?!
+Testo da incollare:
+Pronto?! Pronto?! Ha riattaccato un’altra volta! <break time="1.5s" /> Non posso rispondere a due telefoni insieme! <break time="1.5s" /> E COME DEVONO ARRIVARE?!
+
+=== Tommy — file «tommy.mp3» ===
+[02 · preoccupato] Mamma, e intanto il fisso squilla da mezz’ora!
+[04 · calmo, un po' saccente] Tranquilla. Se è importante, richiamano.
+Testo da incollare:
+Mamma, e intanto il fisso squilla da mezz’ora! <break time="1.5s" /> Tranquilla. Se è importante, richiamano.
+
+=== Lumo (la lampadina) — file «lumo.mp3» ===
+[05 · calmo, un po' saccente] Non sempre richiamano.
+[06 · calmo, un po' saccente] Il problema non sono i telefoni. È come arrivano le chiamate.
+[08 · normale] Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+Testo da incollare:
+Non sempre richiamano. <break time="1.5s" /> Il problema non sono i telefoni. È come arrivano le chiamate. <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+
+=== IN ALTERNATIVA: UN SOLO AUDIO, tutte le battute in ordine, anche con una voce sola ===
+Va bene la voce che usi sempre: i personaggi li differenzio io cambiando il tono a ciascuno.
+Testo da incollare:
+Pronto?! Pronto?! Ha riattaccato un’altra volta! <break time="1.5s" /> Mamma, e intanto il fisso squilla da mezz’ora! <break time="1.5s" /> Non posso rispondere a due telefoni insieme! <break time="1.5s" /> Tranquilla. Se è importante, richiamano. <break time="1.5s" /> Non sempre richiamano. <break time="1.5s" /> Il problema non sono i telefoni. È come arrivano le chiamate. <break time="1.5s" /> E COME DEVONO ARRIVARE?! <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.

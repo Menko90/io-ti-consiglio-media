@@ -1,0 +1,30 @@
+{
+  "title": ["Bolletta ancora intestata", "al vecchio proprietario?"],
+  "caption": "Androne del palazzo, sera",
+  "bpm": 108,
+  "pre": 0.3,
+  "gap": 0.3,
+  "cam0": {"z": 1.38, "x": 400, "y": 980},
+  "cast": {
+    "nino": {"x": 330, "h": 560, "dir": 1, "pose": "holdup", "face": "angry"},
+    "salvo": {"x": 740, "h": 600, "dir": -1, "pose": "idle", "face": "listen"}
+  },
+  "lines": [
+    {"who": "nino", "mood": "shout", "pose": "holdup", "text": "Salvo! Questa bolletta non è intestata a me!",
+     "others": {"salvo": {"face": "shock", "emote": "!"}}},
+    {"who": "salvo", "mood": "calm", "pose": "hips", "text": "Nino, ma ci abiti da vent’anni!",
+     "others": {"nino": {"pose": "holdup", "face": "annoyed"}}},
+    {"who": "nino", "mood": "talk", "pose": "holdup", "text": "Appunto! È ancora a nome del vecchio proprietario!", "maxW": 720,
+     "others": {"salvo": {"pose": "think", "face": "worried"}}},
+    {"who": "salvo", "mood": "calm", "pose": "shrug", "text": "E vabbè, tanto la paghi tu. Che cambia?",
+     "others": {"nino": {"pose": "idle", "face": "worried", "emote": "sweat"}}},
+    {"who": "lumo", "mood": "calm", "text": "Cambia eccome.", "cam": "lumo",
+     "others": {"nino": {"pose": "idle", "face": "shock", "emote": "!"}, "salvo": {"pose": "shock", "face": "shock"}}},
+    {"who": "lumo", "mood": "calm", "text": "Si chiama voltura. Ma quasi nessuno sa cosa serve.", "cam": "wide", "maxW": 800,
+     "others": {"nino": {"pose": "think", "face": "worried"}, "salvo": {"pose": "idle", "face": "worried", "emote": "sweat"}}},
+    {"who": "nino", "mood": "shout", "pose": "shrug", "text": "E COSA SERVE?!",
+     "others": {"salvo": {"pose": "shrug", "face": "worried", "emote": "?"}}}
+  ],
+  "endq": [["E", "le", "tue", "bollette,"], ["a", "chi", "sono", "intestate?"]],
+  "cta": {"text": "Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis."}
+}
