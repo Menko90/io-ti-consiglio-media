@@ -20,11 +20,11 @@ Mamma, e intanto il fisso squilla da mezz’ora! <break time="1.5s" /> Tranquill
 === Lumo (la lampadina) — file «lumo.mp3» ===
 [05 · calmo, un po' saccente] Non sempre richiamano.
 [06 · calmo, un po' saccente] Il problema non sono i telefoni. È come arrivano le chiamate.
-[08 · normale] Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+[08 · normale] Scrivici su WhatsApp: lo guardiamo insieme, gratis.
 Testo da incollare:
-Non sempre richiamano. <break time="1.5s" /> Il problema non sono i telefoni. È come arrivano le chiamate. <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+Non sempre richiamano. <break time="1.5s" /> Il problema non sono i telefoni. È come arrivano le chiamate. <break time="1.5s" /> Scrivici su WhatsApp: lo guardiamo insieme, gratis.
 
 === IN ALTERNATIVA: UN SOLO AUDIO, tutte le battute in ordine, anche con una voce sola ===
 Va bene la voce che usi sempre: i personaggi li differenzio io cambiando il tono a ciascuno.
 Testo da incollare:
-Pronto?! Pronto?! Ha riattaccato un’altra volta! <break time="1.5s" /> Mamma, e intanto il fisso squilla da mezz’ora! <break time="1.5s" /> Non posso rispondere a due telefoni insieme! <break time="1.5s" /> Tranquilla. Se è importante, richiamano. <break time="1.5s" /> Non sempre richiamano. <break time="1.5s" /> Il problema non sono i telefoni. È come arrivano le chiamate. <break time="1.5s" /> E COME DEVONO ARRIVARE?! <break time="1.5s" /> Mandaci la foto della bolletta su WhatsApp: te la guardiamo gratis.
+Pronto?! Pronto?! Ha riattaccato un’altra volta! <break time="1.5s" /> Mamma, e intanto il fisso squilla da mezz’ora! <break time="1.5s" /> Non posso rispondere a due telefoni insieme! <break time="1.5s" /> Tranquilla. Se è importante, richiamano. <break time="1.5s" /> Non sempre richiamano. <break time="1.5s" /> Il problema non sono i telefoni. È come arrivano le chiamate. <break time="1.5s" /> E COME DEVONO ARRIVARE?! <break time="1.5s" /> Scrivici su WhatsApp: lo guardiamo insieme, gratis.
